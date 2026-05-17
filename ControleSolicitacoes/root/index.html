@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Solicita&ccedil;&otilde;es</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f2f4f7;
+      color: #222;
+    }
+
+    header {
+      background: #123f8c;
+      color: white;
+      padding: 24px 16px;
+    }
+
+    .topo {
+      max-width: 1050px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .subtitulo {
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 20px;
+      padding: 7px 12px;
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 1050px;
+      margin: auto;
+      padding: 22px 16px;
+    }
+
+    section {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      padding: 20px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 20px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 2fr 1.4fr 1fr 130px;
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    input,
+    select,
+    button {
+      width: 100%;
+      height: 40px;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    input,
+    select {
+      border: 1px solid #c9c9c9;
+      padding: 0 10px;
+      background: white;
+    }
+
+    button {
+      border: none;
+      background: #1d4ed8;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #163fae;
+    }
+
+    .mensagem {
+      margin-top: 10px;
+      color: #b00020;
+      font-weight: bold;
+      min-height: 20px;
+    }
+
+    .resumo {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .caixa-resumo {
+      border: 1px solid #ddd;
+      border-left: 5px solid #1d4ed8;
+      border-radius: 8px;
+      padding: 16px;
+      background: #fafafa;
+    }
+
+    .caixa-resumo.concluidas {
+      border-left-color: #15803d;
+    }
+
+    .caixa-resumo span {
+      color: #555;
+      font-weight: bold;
+    }
+
+    .numero {
+      display: block;
+      margin-top: 8px;
+      font-size: 32px;
+      color: #111;
+    }
+
+    .cabecalho-lista {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .filtro {
+      width: 250px;
+    }
+
+    .area-tabela {
+      overflow-x: auto;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 650px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #ddd;
+      padding: 12px;
+      text-align: left;
+    }
+
+    th {
+      background: #f7f7f7;
+      font-size: 14px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .id {
+      font-weight: bold;
+      color: #666;
+      width: 70px;
+    }
+
+    .status-tabela {
+      max-width: 160px;
+      font-weight: bold;
+    }
+
+    .pendente {
+      color: #92400e;
+      background: #fff7ed;
+    }
+
+    .concluida {
+      color: #166534;
+      background: #f0fdf4;
+    }
+
+    .vazio {
+      padding: 22px;
+      text-align: center;
+      color: #666;
+      font-weight: bold;
+    }
+
+    @media (max-width: 800px) {
+      .topo,
+      .cabecalho-lista {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      form,
+      .resumo {
+        grid-template-columns: 1fr;
+      }
+
+      .filtro {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="topo">
+      <h1>Controle de Solicita&ccedil;&otilde;es</h1>
+      <div class="subtitulo">Avalia&ccedil;&atilde;o T&eacute;cnica</div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Nova Solicita&ccedil;&atilde;o</h2>
+
+      <form id="formSolicitacao">
+        <div>
+          <label for="titulo">T&iacute;tulo</label>
+          <input id="titulo" type="text" placeholder="Ex: Compra notebook" />
+        </div>
+
+        <div>
+          <label for="solicitante">Solicitante</label>
+          <input id="solicitante" type="text" placeholder="Ex: Jo&atilde;o" />
+        </div>
+
+        <div>
+          <label for="status">Status</label>
+          <select id="status">
+            <option value="Pendente">Pendente</option>
+            <option value="Concluida">Conclu&iacute;da</option>
+          </select>
+        </div>
+
+        <button type="submit">Salvar</button>
+      </form>
+
+      <div id="mensagem" class="mensagem"></div>
+    </section>
+
+    <section>
+      <h2>Resumo</h2>
+
+      <div class="resumo">
+        <div class="caixa-resumo">
+          <span>Pendentes</span>
+          <strong id="totalPendentes" class="numero">0</strong>
+        </div>
+
+        <div class="caixa-resumo concluidas">
+          <span>Conclu&iacute;das</span>
+          <strong id="totalConcluidas" class="numero">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="cabecalho-lista">
+        <h2>Lista de Solicita&ccedil;&otilde;es</h2>
+
+        <div class="filtro">
+          <label for="filtroStatus">Filtrar por status</label>
+          <select id="filtroStatus">
+            <option value="">Todos</option>
+            <option value="Pendente">Pendente</option>
+            <option value="Concluida">Conclu&iacute;da</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="area-tabela">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>T&iacute;tulo</th>
+              <th>Solicitante</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaSolicitacoes"></tbody>
+        </table>
+
+        <div id="estadoVazio" class="vazio">Nenhuma solicita&ccedil;&atilde;o encontrada.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const apiUrl = "/solicitacoes";
+    let solicitacoes = [];
+
+    const form = document.getElementById("formSolicitacao");
+    const mensagem = document.getElementById("mensagem");
+    const tabelaSolicitacoes = document.getElementById("tabelaSolicitacoes");
+    const filtroStatus = document.getElementById("filtroStatus");
+    const totalPendentes = document.getElementById("totalPendentes");
+    const totalConcluidas = document.getElementById("totalConcluidas");
+    const estadoVazio = document.getElementById("estadoVazio");
+
+    // Busca os dados na API e depois atualiza a tabela.
+    async function carregarSolicitacoes() {
+      const resposta = await fetch(apiUrl);
+      solicitacoes = await resposta.json();
+      atualizarTela();
+    }
+
+    function atualizarTela() {
+      const statusSelecionado = filtroStatus.value;
+      let lista = solicitacoes;
+
+      if (statusSelecionado !== "") {
+        lista = solicitacoes.filter(solicitacao => solicitacao.status === statusSelecionado);
+      }
+
+      tabelaSolicitacoes.innerHTML = "";
+      estadoVazio.style.display = lista.length === 0 ? "block" : "none";
+
+      lista.forEach(solicitacao => {
+        const linha = document.createElement("tr");
+        const classeStatus = solicitacao.status === "Concluida" ? "concluida" : "pendente";
+
+        linha.innerHTML = `
+          <td class="id">#${solicitacao.id}</td>
+          <td>${solicitacao.titulo}</td>
+          <td>${solicitacao.solicitante || "-"}</td>
+          <td>
+            <select class="status-tabela ${classeStatus}" data-id="${solicitacao.id}">
+              <option value="Pendente" ${solicitacao.status === "Pendente" ? "selected" : ""}>Pendente</option>
+              <option value="Concluida" ${solicitacao.status === "Concluida" ? "selected" : ""}>Concluida</option>
+            </select>
+          </td>
+        `;
+
+        tabelaSolicitacoes.appendChild(linha);
+      });
+
+      totalPendentes.textContent = solicitacoes.filter(s => s.status === "Pendente").length;
+      totalConcluidas.textContent = solicitacoes.filter(s => s.status === "Concluida").length;
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      mensagem.textContent = "";
+
+      const titulo = document.getElementById("titulo").value.trim();
+      const solicitante = document.getElementById("solicitante").value.trim();
+      const status = document.getElementById("status").value;
+
+      if (titulo === "" || status === "") {
+        mensagem.textContent = "Preencha os campos titulo e status.";
+        return;
+      }
+
+      const resposta = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ titulo, solicitante, status })
+      });
+
+      if (!resposta.ok) {
+        const erro = await resposta.json();
+        mensagem.textContent = erro.mensagem || "Erro ao salvar solicitacao.";
+        return;
+      }
+
+      form.reset();
+      await carregarSolicitacoes();
+    });
+
+    // Quando o select da tabela muda, atualiza o status no back-end.
+    tabelaSolicitacoes.addEventListener("change", async event => {
+      if (event.target.tagName !== "SELECT") {
+        return;
+      }
+
+      const id = event.target.dataset.id;
+      const status = event.target.value;
+
+      await fetch(`${apiUrl}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+
+      await carregarSolicitacoes();
+    });
+
+    filtroStatus.addEventListener("change", atualizarTela);
+
+    carregarSolicitacoes();
+  </script>
+</body>
+</html>
